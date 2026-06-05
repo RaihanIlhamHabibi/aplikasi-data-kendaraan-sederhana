@@ -1,0 +1,14 @@
+{
+  "vehicles": [
+    {
+      "noRegistrasi": "B-7763-TXY",
+      "namaPemilik": "Mbappe",
+      "alamat": "",
+      "merk": "Honda pcx",
+      "tahun": "2018",
+      "kapasitas": "150",
+      "warna": "Merah",
+      "bahanBakar": "Bensin"
+    }
+  ]
+}

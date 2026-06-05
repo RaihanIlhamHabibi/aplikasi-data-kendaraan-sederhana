@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Data Kendaraan</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #1557b0;
+    --primary-light: #e8f0fe;
+    --accent: #0d47a1;
+    --surface: #ffffff;
+    --bg: #f8f9fa;
+    --border: #e5e8ed;
+    --border-light: #f0f2f5;
+    --text: #1e2a3b;
+    --muted: #8492a6;
+    --danger: #d32f2f;
+    --success: #2e7d32;
+    --header-height: 56px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  /* ===== TOP NAVBAR ===== */
+  .app-navbar {
+    background: var(--primary);
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-navbar .brand-icon {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .app-navbar .brand-icon i { color: #fff; font-size: 17px; }
+  .app-navbar .brand-title {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* ===== MAIN WRAPPER ===== */
+  .main-wrap {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 24px;
+  }
+
+  /* ===== CARD CONTAINER ===== */
+  .card-app {
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .card-app-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+  }
+  .card-app-header .hdr-icon {
+    width: 28px; height: 28px;
+    background: var(--primary);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-app-header .hdr-icon i { color: #fff; font-size: 14px; }
+  .card-app-header h5 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .card-app-body { padding: 20px; }
+
+  /* ===== VIEWS ===== */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== SEARCH PANEL ===== */
+  .search-panel {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px 6px;
+    margin-bottom: 18px;
+  }
+  .search-panel label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .search-panel .form-control {
+    font-size: 13px;
+    border-color: var(--border);
+    border-radius: 6px;
+    height: 36px;
+  }
+  .search-panel .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,115,232,0.12); }
+  .search-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+    margin-bottom: 16px;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary-app {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn-primary-app:hover { background: var(--primary-dark); }
+
+  .btn-secondary-app {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn-secondary-app:hover { background: var(--bg); }
+
+  /* ===== TABLE ===== */
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.data-table thead tr {
+    background: var(--primary);
+  }
+  table.data-table thead th {
+    color: #fff;
+    font-weight: 600;
+    padding: 10px 12px;
+    white-space: nowrap;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border: none;
+  }
+  table.data-table tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.12s;
+  }
+  table.data-table tbody tr:hover { background: #f7f9ff; }
+  table.data-table tbody tr:last-child { border-bottom: none; }
+  table.data-table td {
+    padding: 9px 12px;
+    vertical-align: middle;
+    color: var(--text);
+  }
+  table.data-table td.no-col { color: var(--muted); font-size: 12px; text-align: center; }
+  .no-data {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .no-data i { font-size: 36px; display: block; margin-bottom: 10px; color: #c5cde8; }
+
+  /* Action links */
+  .act-link {
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    padding: 2px 4px;
+    border-radius: 3px;
+    transition: background 0.1s;
+  }
+  .act-detail { color: var(--primary); }
+  .act-detail:hover { background: var(--primary-light); }
+  .act-edit { color: #f57c00; }
+  .act-edit:hover { background: #fff3e0; }
+  .act-delete { color: var(--danger); }
+  .act-delete:hover { background: #ffebee; }
+  .act-sep { color: var(--border); margin: 0 2px; font-weight: 300; }
+
+  /* ===== FORM PAGE ===== */
+  .form-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 6px;
+    margin-bottom: 18px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+  }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 5px;
+    display: block;
+  }
+  .form-group label .required-star { color: var(--danger); margin-left: 2px; }
+  .form-group .form-control,
+  .form-group .form-select {
+    font-size: 13px;
+    border-color: var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    background: #fff;
+  }
+  .form-group .form-control:focus,
+  .form-group .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26,115,232,0.12);
+  }
+  .form-group .form-control[readonly],
+  .form-group .form-select[disabled],
+  .form-group textarea[readonly] {
+    background: #f8f9fb;
+    color: var(--muted);
+    cursor: default;
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-group.full-width { grid-column: 1 / -1; }
+  .form-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== INVALID ===== */
+  .form-control.is-invalid,
+  .form-select.is-invalid {
+    border-color: var(--danger) !important;
+  }
+  .invalid-msg {
+    font-size: 11px;
+    color: var(--danger);
+    margin-top: 3px;
+    display: none;
+  }
+  .invalid-msg.show { display: block; }
+
+  /* ===== MODAL CONFIRM ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30,42,59,0.45);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px 28px 22px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    text-align: center;
+  }
+  .modal-icon {
+    width: 52px; height: 52px;
+    background: #ffebee;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .modal-icon i { font-size: 24px; color: var(--danger); }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .modal-msg { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+  .btn-confirm-ok {
+    background: var(--danger);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-confirm-ok:hover { background: #b71c1c; }
+  .btn-confirm-cancel {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 24px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-confirm-cancel:hover { background: #f5f6f8; }
+
+  /* ===== TOAST ===== */
+  .toast-wrap {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast-item {
+    background: #fff;
+    border-radius: 8px;
+    border-left: 4px solid var(--success);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.13);
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    min-width: 240px;
+    display: flex; align-items: center; gap: 10px;
+    animation: slideIn 0.25s ease;
+  }
+  .toast-item.danger { border-color: var(--danger); }
+  .toast-item i { font-size: 16px; }
+  .toast-item.success i { color: var(--success); }
+  .toast-item.danger i { color: var(--danger); }
+  @keyframes slideIn { from { transform: translateX(60px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* ===== BADGE WARNA ===== */
+  .warna-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px;
+  }
+  .warna-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    display: inline-block; flex-shrink: 0;
+  }
+  .warna-Merah .warna-dot { background: #e53935; }
+  .warna-Hitam .warna-dot { background: #212121; }
+  .warna-Biru .warna-dot { background: #1a73e8; }
+  .warna-Abu-Abu .warna-dot, .warna-Abu .warna-dot { background: #9e9e9e; }
+
+  .bb-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="app-navbar">
+  <div class="brand-icon"><i class="fa-solid fa-car"></i></div>
+  <span class="brand-title">Aplikasi Data Kendaraan</span>
+</nav>
+
+<!-- MAIN -->
+<div class="main-wrap">
+  <div class="card-app">
+
+    <!-- HEADER (dynamic) -->
+    <div class="card-app-header" id="cardHeader">
+      <div class="hdr-icon"><i class="fa-solid fa-list" id="headerIcon"></i></div>
+      <h5 id="headerTitle">Monitoring Data Kendaraan</h5>
+    </div>
+
+    <div class="card-app-body">
+
+      <!-- ============= VIEW: MONITORING ============= -->
+      <div class="view active" id="viewMonitoring">
+        <div class="search-panel">
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <label>No. Registrasi</label>
+              <input type="text" id="searchNoReg" class="form-control" placeholder="Cari nomor registrasi...">
+            </div>
+            <div class="col-12 col-md-4">
+              <label>Nama Pemilik</label>
+              <input type="text" id="searchNamaPemilik" class="form-control" placeholder="Cari nama pemilik...">
+            </div>
+          </div>
+          <div class="search-actions">
+            <button class="btn-secondary-app" onclick="resetSearch()"><i class="fa fa-rotate-left"></i> Reset</button>
+            <button class="btn-primary-app" onclick="doSearch()"><i class="fa fa-magnifying-glass"></i> Search</button>
+            <button class="btn-primary-app" onclick="showView('tambah')"><i class="fa fa-plus"></i> Add</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:42px">No</th>
+                <th>No Registrasi</th>
+                <th>Nama Pemilik</th>
+                <th>Merk Kendaraan</th>
+                <th>Tahun Pembuatan</th>
+                <th>Kapasitas</th>
+                <th>Warna</th>
+                <th>Bahan Bakar</th>
+                <th style="width:130px">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tblBody"></tbody>
+          </table>
+        </div>
+        <div id="noDataMsg" class="no-data" style="display:none">
+          <i class="fa-solid fa-car-side"></i>
+          Tidak ada data kendaraan yang ditemukan.
+        </div>
+      </div>
+
+      <!-- ============= VIEW: TAMBAH ============= -->
+      <div class="view" id="viewTambah">
+        <div class="form-section-title"><i class="fa fa-plus-circle" style="margin-right:6px"></i>Tambah Data Kendaraan</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>No. Registrasi Kendaraan<span class="required-star">*</span></label>
+            <input type="text" id="fNoReg" class="form-control" placeholder="Contoh: B-1234-XYZ" oninput="clearErr('fNoReg')">
+            <div class="invalid-msg" id="err-fNoReg">Nomor Registrasi wajib diisi dan harus unik.</div>
+          </div>
+          <div class="form-group">
+            <label>Tahun Pembuatan</label>
+            <input type="number" id="fTahun" class="form-control" placeholder="Contoh: 2020" maxlength="4" oninput="clearErr('fTahun');limitYear(this)">
+            <div class="invalid-msg" id="err-fTahun">Masukkan tahun yang valid (4 digit).</div>
+          </div>
+          <div class="form-group">
+            <label>Nama Pemilik<span class="required-star">*</span></label>
+            <input type="text" id="fNamaPemilik" class="form-control" placeholder="Nama lengkap pemilik" oninput="clearErr('fNamaPemilik')">
+            <div class="invalid-msg" id="err-fNamaPemilik">Nama Pemilik wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label>Kapasitas Silinder (cc)</label>
+            <input type="number" id="fKapasitas" class="form-control" placeholder="Contoh: 125">
+          </div>
+          <div class="form-group">
+            <label>Merk Kendaraan</label>
+            <input type="text" id="fMerk" class="form-control" placeholder="Contoh: Honda Beat">
+          </div>
+          <div class="form-group">
+            <label>Warna Kendaraan</label>
+            <select id="fWarna" class="form-select">
+              <option value="">-- Pilih Warna --</option>
+              <option value="Merah">Merah</option>
+              <option value="Hitam">Hitam</option>
+              <option value="Biru">Biru</option>
+              <option value="Abu-Abu">Abu-Abu</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Alamat Pemilik Kendaraan</label>
+            <textarea id="fAlamat" class="form-control" rows="3" placeholder="Alamat lengkap pemilik"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Bahan Bakar</label>
+            <input type="text" id="fBahanBakar" class="form-control" placeholder="Contoh: Bensin / Diesel">
+          </div>
+        </div>
+        <div class="form-footer">
+          <button class="btn-primary-app" onclick="simpanTambah()"><i class="fa fa-floppy-disk"></i> Simpan</button>
+          <button class="btn-secondary-app" onclick="showView('monitoring')"><i class="fa fa-arrow-left"></i> Kembali</button>
+        </div>
+      </div>
+
+      <!-- ============= VIEW: EDIT ============= -->
+      <div class="view" id="viewEdit">
+        <div class="form-section-title"><i class="fa fa-pen-to-square" style="margin-right:6px"></i>Edit Data Kendaraan</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>No. Registrasi Kendaraan</label>
+            <input type="text" id="eNoReg" class="form-control" readonly>
+          </div>
+          <div class="form-group">
+            <label>Tahun Pembuatan</label>
+            <input type="number" id="eTahun" class="form-control" maxlength="4" oninput="clearErr('eTahun');limitYear(this)">
+            <div class="invalid-msg" id="err-eTahun">Masukkan tahun yang valid (4 digit).</div>
+          </div>
+          <div class="form-group">
+            <label>Nama Pemilik<span class="required-star">*</span></label>
+            <input type="text" id="eNamaPemilik" class="form-control" oninput="clearErr('eNamaPemilik')">
+            <div class="invalid-msg" id="err-eNamaPemilik">Nama Pemilik wajib diisi.</div>
+          </div>
+          <div class="form-group">
+            <label>Kapasitas Silinder (cc)</label>
+            <input type="number" id="eKapasitas" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Merk Kendaraan</label>
+            <input type="text" id="eMerk" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Warna Kendaraan</label>
+            <select id="eWarna" class="form-select">
+              <option value="">-- Pilih Warna --</option>
+              <option value="Merah">Merah</option>
+              <option value="Hitam">Hitam</option>
+              <option value="Biru">Biru</option>
+              <option value="Abu-Abu">Abu-Abu</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Alamat Pemilik Kendaraan</label>
+            <textarea id="eAlamat" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Bahan Bakar</label>
+            <input type="text" id="eBahanBakar" class="form-control">
+          </div>
+        </div>
+        <div class="form-footer">
+          <button class="btn-primary-app" onclick="simpanEdit()"><i class="fa fa-floppy-disk"></i> Ubah</button>
+          <button class="btn-secondary-app" onclick="showView('monitoring')"><i class="fa fa-arrow-left"></i> Kembali</button>
+        </div>
+      </div>
+
+      <!-- ============= VIEW: DETAIL ============= -->
+      <div class="view" id="viewDetail">
+        <div class="form-section-title"><i class="fa fa-eye" style="margin-right:6px"></i>Detail Data Kendaraan</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>No. Registrasi Kendaraan</label>
+            <input type="text" id="dNoReg" class="form-control" readonly>
+          </div>
+          <div class="form-group">
+            <label>Tahun Pembuatan</label>
+            <input type="text" id="dTahun" class="form-control" readonly>
+          </div>
+          <div class="form-group">
+            <label>Nama Pemilik</label>
+            <input type="text" id="dNamaPemilik" class="form-control" readonly>
+          </div>
+          <div class="form-group">
+            <label>Kapasitas Silinder (cc)</label>
+            <input type="text" id="dKapasitas" class="form-control" readonly>
+          </div>
+          <div class="form-group">
+            <label>Merk Kendaraan</label>
+            <input type="text" id="dMerk" class="form-control" readonly>
+          </div>
+          <div class="form-group">
+            <label>Warna Kendaraan</label>
+            <input type="text" id="dWarna" class="form-control" readonly>
+          </div>
+          <div class="form-group full-width">
+            <label>Alamat Pemilik Kendaraan</label>
+            <textarea id="dAlamat" class="form-control" rows="3" readonly></textarea>
+          </div>
+          <div class="form-group">
+            <label>Bahan Bakar</label>
+            <input type="text" id="dBahanBakar" class="form-control" readonly>
+          </div>
+        </div>
+        <div class="form-footer">
+          <button class="btn-secondary-app" onclick="showView('monitoring')"><i class="fa fa-arrow-left"></i> Kembali</button>
+        </div>
+      </div>
+
+    </div><!-- card-app-body -->
+  </div><!-- card-app -->
+</div><!-- main-wrap -->
+
+<!-- MODAL KONFIRMASI HAPUS -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-icon"><i class="fa fa-trash-can"></i></div>
+    <div class="modal-title">Konfirmasi Hapus</div>
+    <div class="modal-msg" id="deleteModalMsg">Anda yakin menghapus data ini?</div>
+    <div class="modal-actions">
+      <button class="btn-confirm-ok" onclick="confirmDelete()">OK</button>
+      <button class="btn-confirm-cancel" onclick="closeDeleteModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+let dataKendaraan = [
+  { noReg: 'B-7763-TXY', nama: 'Lionel Messi',       alamat: 'Jl. Achmad Yani No 89 Jakarta Pusat', merk: 'Honda PCX',   tahun: 2018, kapasitas: 150, warna: 'Hitam',   bahanBakar: 'Bensin' },
+  { noReg: 'B-1678-BDG', nama: 'Cristiano Ronaldo',  alamat: 'Jl. Sudirman No 12 Bandung',           merk: 'Honda Vario', tahun: 2020, kapasitas: 150, warna: 'Merah',   bahanBakar: 'Bensin' },
+  { noReg: 'B-3461-UPQ', nama: 'Bambang Pamungkas',  alamat: 'Jl. Mangga Besar No 5 Jakarta Barat',  merk: 'Honda Beat',  tahun: 2019, kapasitas: 125, warna: 'Biru',    bahanBakar: 'Bensin' },
+  { noReg: 'B-3110-BGT', nama: 'Natasha Romanov',    alamat: 'Jl. Melati No 33 Depok',               merk: 'Honda Scoopy',tahun: 2020, kapasitas: 125, warna: 'Hitam',   bahanBakar: 'Bensin' },
+  { noReg: 'B-7829-TYP', nama: 'Entis Siti Jubaidah',alamat: 'Jl. Kebon Raya No 7 Bogor',            merk: 'Honda Beat',  tahun: 2019, kapasitas: 125, warna: 'Merah',   bahanBakar: 'Bensin' },
+];
+let filteredData = [...dataKendaraan];
+let pendingDeleteNoReg = null;
+let editNoReg = null;
+
+// ============================================================
+// VIEW MANAGEMENT
+// ============================================================
+const headerConfig = {
+  monitoring: { icon: 'fa-list',         title: 'Monitoring Data Kendaraan' },
+  tambah:     { icon: 'fa-plus-circle',  title: 'Tambah Data Kendaraan' },
+  edit:       { icon: 'fa-pen-to-square',title: 'Edit Data Kendaraan' },
+  detail:     { icon: 'fa-eye',          title: 'Detail Data Kendaraan' },
+};
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+  const cfg = headerConfig[name];
+  document.getElementById('headerIcon').className = 'fa-solid ' + cfg.icon;
+  document.getElementById('headerTitle').textContent = cfg.title;
+  if (name === 'monitoring') renderTable(filteredData);
+}
+
+// ============================================================
+// RENDER TABLE
+// ============================================================
+function renderTable(data) {
+  const tbody = document.getElementById('tblBody');
+  const noDataMsg = document.getElementById('noDataMsg');
+  tbody.innerHTML = '';
+  if (!data.length) {
+    noDataMsg.style.display = 'block';
+    return;
+  }
+  noDataMsg.style.display = 'none';
+  data.forEach((row, i) => {
+    const warnaClass = 'warna-' + row.warna.replace(/\s/g,'-');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="no-col">${i + 1}</td>
+      <td><strong>${row.noReg}</strong></td>
+      <td>${row.nama}</td>
+      <td>${row.merk || '-'}</td>
+      <td>${row.tahun || '-'}</td>
+      <td>${row.kapasitas ? row.kapasitas + ' cc' : '-'}</td>
+      <td>
+        <span class="warna-badge ${warnaClass}">
+          <span class="warna-dot"></span>${row.warna || '-'}
+        </span>
+      </td>
+      <td><span class="bb-badge">${row.bahanBakar || '-'}</span></td>
+      <td>
+        <a class="act-link act-detail" onclick="showDetail('${row.noReg}')">Detail</a>
+        <span class="act-sep">|</span>
+        <a class="act-link act-edit" onclick="showEdit('${row.noReg}')">Edit</a>
+        <span class="act-sep">|</span>
+        <a class="act-link act-delete" onclick="askDelete('${row.noReg}')">Delete</a>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+function doSearch() {
+  const noReg = $('#searchNoReg').val().trim().toLowerCase();
+  const nama = $('#searchNamaPemilik').val().trim().toLowerCase();
+  filteredData = dataKendaraan.filter(d => {
+    const matchNo = !noReg || d.noReg.toLowerCase().includes(noReg);
+    const matchNama = !nama || d.nama.toLowerCase().includes(nama);
+    return matchNo && matchNama;
+  });
+  renderTable(filteredData);
+}
+function resetSearch() {
+  $('#searchNoReg').val('');
+  $('#searchNamaPemilik').val('');
+  filteredData = [...dataKendaraan];
+  renderTable(filteredData);
+}
+
+// ============================================================
+// TAMBAH
+// ============================================================
+function clearFormTambah() {
+  ['fNoReg','fNamaPemilik','fMerk','fTahun','fKapasitas','fAlamat','fBahanBakar'].forEach(id => $('#' + id).val('').removeClass('is-invalid'));
+  $('#fWarna').val('').removeClass('is-invalid');
+  document.querySelectorAll('#viewTambah .invalid-msg').forEach(el => el.classList.remove('show'));
+}
+
+function validateTambah() {
+  let ok = true;
+  const noReg = $('#fNoReg').val().trim();
+  const nama = $('#fNamaPemilik').val().trim();
+  const tahun = $('#fTahun').val().trim();
+
+  if (!noReg) { showErr('fNoReg', 'Nomor Registrasi wajib diisi.'); ok = false; }
+  else if (dataKendaraan.find(d => d.noReg === noReg)) { showErr('fNoReg', 'Nomor Registrasi sudah ada, harus unik.'); ok = false; }
+  if (!nama) { showErr('fNamaPemilik', 'Nama Pemilik wajib diisi.'); ok = false; }
+  if (tahun && (tahun.length !== 4 || isNaN(+tahun) || +tahun < 1900 || +tahun > new Date().getFullYear() + 1)) {
+    showErr('fTahun', 'Masukkan tahun yang valid (4 digit).'); ok = false;
+  }
+  return ok;
+}
+
+function simpanTambah() {
+  if (!validateTambah()) return;
+  dataKendaraan.push({
+    noReg:      $('#fNoReg').val().trim(),
+    nama:       $('#fNamaPemilik').val().trim(),
+    alamat:     $('#fAlamat').val().trim(),
+    merk:       $('#fMerk').val().trim(),
+    tahun:      parseInt($('#fTahun').val()) || '',
+    kapasitas:  parseInt($('#fKapasitas').val()) || '',
+    warna:      $('#fWarna').val(),
+    bahanBakar: $('#fBahanBakar').val().trim(),
+  });
+  filteredData = [...dataKendaraan];
+  clearFormTambah();
+  showToast('success', 'Data kendaraan berhasil ditambahkan!');
+  showView('monitoring');
+}
+
+// ============================================================
+// EDIT
+// ============================================================
+function showEdit(noReg) {
+  const row = dataKendaraan.find(d => d.noReg === noReg);
+  if (!row) return;
+  editNoReg = noReg;
+  $('#eNoReg').val(row.noReg);
+  $('#eNamaPemilik').val(row.nama);
+  $('#eAlamat').val(row.alamat);
+  $('#eMerk').val(row.merk);
+  $('#eTahun').val(row.tahun);
+  $('#eKapasitas').val(row.kapasitas);
+  $('#eWarna').val(row.warna);
+  $('#eBahanBakar').val(row.bahanBakar);
+  document.querySelectorAll('#viewEdit .is-invalid').forEach(el => el.classList.remove('is-invalid'));
+  document.querySelectorAll('#viewEdit .invalid-msg').forEach(el => el.classList.remove('show'));
+  showView('edit');
+}
+
+function validateEdit() {
+  let ok = true;
+  const nama = $('#eNamaPemilik').val().trim();
+  const tahun = $('#eTahun').val().trim();
+  if (!nama) { showErr('eNamaPemilik', 'Nama Pemilik wajib diisi.'); ok = false; }
+  if (tahun && (tahun.length !== 4 || isNaN(+tahun) || +tahun < 1900 || +tahun > new Date().getFullYear() + 1)) {
+    showErr('eTahun', 'Masukkan tahun yang valid (4 digit).'); ok = false;
+  }
+  return ok;
+}
+
+function simpanEdit() {
+  if (!validateEdit()) return;
+  const idx = dataKendaraan.findIndex(d => d.noReg === editNoReg);
+  if (idx === -1) return;
+  dataKendaraan[idx] = {
+    noReg:      editNoReg,
+    nama:       $('#eNamaPemilik').val().trim(),
+    alamat:     $('#eAlamat').val().trim(),
+    merk:       $('#eMerk').val().trim(),
+    tahun:      parseInt($('#eTahun').val()) || '',
+    kapasitas:  parseInt($('#eKapasitas').val()) || '',
+    warna:      $('#eWarna').val(),
+    bahanBakar: $('#eBahanBakar').val().trim(),
+  };
+  filteredData = [...dataKendaraan];
+  showToast('success', 'Data kendaraan berhasil diubah!');
+  showView('monitoring');
+}
+
+// ============================================================
+// DETAIL
+// ============================================================
+function showDetail(noReg) {
+  const row = dataKendaraan.find(d => d.noReg === noReg);
+  if (!row) return;
+  $('#dNoReg').val(row.noReg);
+  $('#dNamaPemilik').val(row.nama);
+  $('#dAlamat').val(row.alamat);
+  $('#dMerk').val(row.merk);
+  $('#dTahun').val(row.tahun);
+  $('#dKapasitas').val(row.kapasitas ? row.kapasitas + ' cc' : '');
+  $('#dWarna').val(row.warna);
+  $('#dBahanBakar').val(row.bahanBakar);
+  showView('detail');
+}
+
+// ============================================================
+// DELETE
+// ============================================================
+function askDelete(noReg) {
+  pendingDeleteNoReg = noReg;
+  document.getElementById('deleteModalMsg').textContent = 'Anda yakin menghapus data ' + noReg + ' ?';
+  document.getElementById('deleteModal').classList.add('open');
+}
+function closeDeleteModal() {
+  pendingDeleteNoReg = null;
+  document.getElementById('deleteModal').classList.remove('open');
+}
+function confirmDelete() {
+  if (!pendingDeleteNoReg) return;
+  dataKendaraan = dataKendaraan.filter(d => d.noReg !== pendingDeleteNoReg);
+  filteredData = filteredData.filter(d => d.noReg !== pendingDeleteNoReg);
+  closeDeleteModal();
+  renderTable(filteredData);
+  showToast('danger', 'Data kendaraan berhasil dihapus.');
+}
+// Close modal on backdrop click
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDeleteModal();
+});
+
+// ============================================================
+// HELPERS
+// ============================================================
+function showErr(id, msg) {
+  $('#' + id).addClass('is-invalid');
+  const errEl = document.getElementById('err-' + id);
+  if (errEl) { errEl.textContent = msg; errEl.classList.add('show'); }
+}
+function clearErr(id) {
+  $('#' + id).removeClass('is-invalid');
+  const errEl = document.getElementById('err-' + id);
+  if (errEl) errEl.classList.remove('show');
+}
+function limitYear(el) {
+  if (el.value.length > 4) el.value = el.value.slice(0, 4);
+}
+function showToast(type, msg) {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast-item ' + (type === 'success' ? 'success' : 'danger');
+  t.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i> ${msg}`;
+  wrap.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 350); }, 3000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+$(document).ready(function () {
+  renderTable(dataKendaraan);
+  // On Add click, clear form first
+  document.querySelector('[onclick="showView(\'tambah\')"]')?.addEventListener('click', clearFormTambah);
+});
+</script>
+</body>
+</html>
